@@ -119,7 +119,7 @@ void spi_transmit_data(SPI_HandleTypeDef_t *spi_handle, uint8_t *pData, uint16_t
  * @param  tx_byte = Byte to transmit
  * @retval uint8_t = Received byte from SPIx->DR
  */
-uint8_t spi_transfer_byte(SPI_TypeDef_T *SPIx, uint8_t tx_byte)
+uint8_t spi_transfer_byte(SPI_TypeDef_t *SPIx, uint8_t tx_byte)
 {
 	SPI_HandleTypeDef_t h = { .Instance = SPIx };
 	uint32_t timeout = 50000U;
@@ -143,7 +143,7 @@ uint8_t spi_transfer_byte(SPI_TypeDef_T *SPIx, uint8_t tx_byte)
  * @param  SPIx = SPI peripheral base address (SPI1)
  * @retval Void
  */
-void spi_wait_not_busy(SPI_TypeDef_T *SPIx)
+void spi_wait_not_busy(SPI_TypeDef_t *SPIx)
 {
 	SPI_HandleTypeDef_t h = { .Instance = SPIx };
 	uint32_t timeout = 50000U;

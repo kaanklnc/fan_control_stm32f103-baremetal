@@ -205,8 +205,20 @@ typedef struct
 	__IO uint32_t I2SCFGR;        /*!< SPI_I2S configuration register       Address  Offset = 0x1C */
 	__IO uint32_t I2SPR;          /*!< SPI_I2S prescaler     register       Address  Offset = 0x20 */
 
-}SPI_TypeDef_T;
+}SPI_TypeDef_t;
 
+typedef struct
+{
+	__IO uint32_t CR1;            /*!< I2C control register 1                   Address Offset = 0x00 */
+	__IO uint32_t CR2;            /*!< I2C control register 2                   Address Offset = 0x04 */
+	__IO uint32_t OAR1;           /*!< I2C own address register 1               Address Offset = 0x08 */
+	__IO uint32_t OAR2;           /*!< I2C own address register 2               Address Offset = 0x0C */
+	__IO uint32_t DR;             /*!< I2C data register                        Address Offset = 0x10 */
+	__IO uint32_t SR1;            /*!< I2C status register 1                    Address Offset = 0x14 */
+	__IO uint32_t SR2;            /*!< I2C status register 2                    Address Offset = 0x18 */
+	__IO uint32_t CCR;            /*!< I2C clock control register               Address Offset = 0x1C */
+	__IO uint32_t TRISE;          /*!< I2C TRISE register                       Address Offset = 0x20 */
+} I2C_TypeDef_t;
 
 
 /* Bases address definitions of ports */
@@ -221,12 +233,15 @@ typedef struct
 #define AFIO          ( (AFIO_TypeDef_t *)(AFIO_BASE_ADDR) )
 
 #define EXTI          ( (EXTI_TypeDef_t *)(EXTI_BASE_ADDR) )
-#define SPI1          ( (SPI_TypeDef_T *)(SPI1_BASE_ADDR)  )
+#define SPI1          ( (SPI_TypeDef_t *)(SPI1_BASE_ADDR)  )
 
 #define TIM1          ( (TIM_TypeDef_t *)(TIM1_BASE_ADDR)  )
 #define TIM2          ( (TIM_TypeDef_t *)(TIM2_BASE_ADDR)  )
 #define TIM3          ( (TIM_TypeDef_t *)(TIM3_BASE_ADDR)  )
 #define TIM4          ( (TIM_TypeDef_t *)(TIM4_BASE_ADDR)  )
+
+#define I2C1          ( (I2C_TypeDef_t *)(I2C1_BASE_ADDR)  )
+#define I2C2          ( (I2C_TypeDef_t *)(I2C2_BASE_ADDR)  )
 
 typedef struct {
 	__IO uint32_t ACR;           /*!< Flash access control register         Address  Offset = 0x000> */
@@ -341,6 +356,14 @@ typedef struct {
 #define RCC_APB1ENR_TIM4EN_Msk    (0x1UL << RCC_APB1ENR_TIM4EN_Pos)        /*!< RCC APB1ENR register TIM4EN Bit Mask                      */
 #define RCC_APB1ENR_TIM4EN        RCC_APB1ENR_TIM4EN_Msk                   /*!< RCC APB1ENR register TIM4EN Macro                         */
 
+#define RCC_APB1ENR_I2C1EN_Pos    (21U)                                    /*!< RCC APB1ENR register I2C1EN Bit Position                  */
+#define RCC_APB1ENR_I2C1EN_Msk    (0x1UL << RCC_APB1ENR_I2C1EN_Pos)        /*!< RCC APB1ENR register I2C1EN Bit Mask                      */
+#define RCC_APB1ENR_I2C1EN        RCC_APB1ENR_I2C1EN_Msk                   /*!< RCC APB1ENR register I2C1EN Macro                         */
+
+#define RCC_APB1ENR_I2C2EN_Pos    (22U)                                    /*!< RCC APB1ENR register I2C2EN Bit Position                  */
+#define RCC_APB1ENR_I2C2EN_Msk    (0x1UL << RCC_APB1ENR_I2C2EN_Pos)        /*!< RCC APB1ENR register I2C2EN Bit Mask                      */
+#define RCC_APB1ENR_I2C2EN        RCC_APB1ENR_I2C2EN_Msk                   /*!< RCC APB1ENR register I2C2EN Macro                         */
+
 
 #include "rcc.h"
 #include "gpio.h"
@@ -348,4 +371,5 @@ typedef struct {
 #include "nvic.h"
 #include "spi.h"
 #include "tim.h"
+#include "i2c.h"
 #endif /* STM32F103XX_H_ */

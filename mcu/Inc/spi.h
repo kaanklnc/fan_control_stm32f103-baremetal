@@ -132,7 +132,7 @@ typedef enum
 
 typedef struct {
 
-	SPI_TypeDef_T *Instance;
+	SPI_TypeDef_t *Instance;
 	SPI_InitType_Def_t Init;
 }SPI_HandleTypeDef_t;
 
@@ -144,8 +144,8 @@ void             spi_config(void);
 void             spi_periph_cmd(SPI_HandleTypeDef_t *spi_handle, Functional_State_t state_of_spi);
 SPI_FlagStatus_t spi_get_flag_status(SPI_HandleTypeDef_t *spi_handle, uint16_t spi_flag);
 void             spi_transmit_data(SPI_HandleTypeDef_t *spi_handle, uint8_t *pData, uint16_t sizeOfData);
-uint8_t          spi_transfer_byte(SPI_TypeDef_T *SPIx, uint8_t tx_byte);
-void             spi_wait_not_busy(SPI_TypeDef_T *SPIx);
+uint8_t          spi_transfer_byte(SPI_TypeDef_t *SPIx, uint8_t tx_byte);
+void             spi_wait_not_busy(SPI_TypeDef_t *SPIx);
 
 #endif /* INC_SPI_H_ */
 

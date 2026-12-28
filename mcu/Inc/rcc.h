@@ -95,6 +95,16 @@
 #define RCC_TIM2_CLK_DISABLE()        CLEAR_BIT(RCC->APB1ENR ,  RCC_APB1ENR_TIM2EN)
 #define RCC_TIM3_CLK_DISABLE()        CLEAR_BIT(RCC->APB1ENR ,  RCC_APB1ENR_TIM3EN)
 #define RCC_TIM4_CLK_DISABLE()        CLEAR_BIT(RCC->APB1ENR ,  RCC_APB1ENR_TIM4EN)
+
+
+
+#define RCC_I2C1_CLK_ENABLE()         do { uint32_t tempValue = 0U; \
+                                           SET_BIT(RCC->APB1ENR, RCC_APB1ENR_I2C1EN); \
+                                           tempValue = READ_BIT(RCC->APB1ENR, RCC_APB1ENR_I2C1EN); \
+                                           UNUSED(tempValue); \
+                                         } while(0)
+
+#define RCC_I2C1_CLK_DISABLE()        CLEAR_BIT(RCC->APB1ENR, RCC_APB1ENR_I2C1EN)
 /*
  *
  *  RCC System Clock Configuration Function Prototypes
