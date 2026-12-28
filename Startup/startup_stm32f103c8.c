@@ -22,11 +22,7 @@ extern int main(void);
 void Reset_Handler(void);
 void Default_Handler(void);
 
-/*
- * 2. Zayıf (weak) kesme bildirimleri:
- * Başka bir .c dosyasında aynı isimle ISR yazılmazsa Default_Handler'a bağlanır.
- * Örn. mcu/Src/tim.c içinde void TIM2_IRQHandler(void) yazıldığında otomatik olarak o kullanılır.
- */
+
 #define WEAK_DEFAULT __attribute__((weak, alias("Default_Handler")))
 
 /* Cortex-M3 Core Exceptions */

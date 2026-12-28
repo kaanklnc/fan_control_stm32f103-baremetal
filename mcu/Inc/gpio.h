@@ -35,24 +35,24 @@
  * @def_group GPIO_Modes (STM32F103)
  *
  */
-#define GPIO_MODE_INPUT_ANALOG      (0x0U)  /* INPUT  ANALOG   (PA0 ADC)              */
-#define GPIO_MODE_INPUT_FLOATING    (0x1U)  /* INPUT FLOATING  (UART RX, SPI MISO)    */
-#define GPIO_MODE_INPUT_PULLUP      (0x2U)  /* INPUT PULLUP    (PB1 button -> ODR=1)  */
-#define GPIO_MODE_INPUT_PULLDOWN    (0x3U)  /* INPUT PULLDOWN  (ODR=0)                */
+#define GPIO_MODE_INPUT_ANALOG      (0x0U)  /*!<INPUT  ANALOG   (PA0 ADC)              */
+#define GPIO_MODE_INPUT_FLOATING    (0x1U)  /*!<INPUT FLOATING  (UART RX, SPI MISO)    */
+#define GPIO_MODE_INPUT_PULLUP      (0x2U)  /*!<INPUT PULLUP    (PB1 button -> ODR=1)  */
+#define GPIO_MODE_INPUT_PULLDOWN    (0x3U)  /*!<INPUT PULLDOWN  (ODR=0)                */
 
-#define GPIO_MODE_OUTPUT_PP         (0x4U)  /* Output Push-Pull (LED, CS, L298N)   */
-#define GPIO_MODE_OUTPUT_OD         (0x5U)  /* Output Open-Drain                   */
-#define GPIO_MODE_AF_PP             (0x6U)  /* AF Push-Pull (SPI, UART TX, PWM)    */
-#define GPIO_MODE_AF_OD             (0x7U)  /* AF Open-Drain (PB6/PB7 I2C)         */
+#define GPIO_MODE_OUTPUT_PP         (0x4U)  /*!<Output Push-Pull (LED, CS, L298N)   */
+#define GPIO_MODE_OUTPUT_OD         (0x5U)  /*!<Output Open-Drain                   */
+#define GPIO_MODE_AF_PP             (0x6U)  /*!<AF Push-Pull (SPI, UART TX, PWM)    */
+#define GPIO_MODE_AF_OD             (0x7U)  /*!<AF Open-Drain (PB6/PB7 I2C)         */
 
 /*
  *
  * @def_group GPIO_Speed (RM0008 MODE[1:0])
  *
  */
-#define GPIO_SPEED_10MHZ    (0x1U)  /* 01: Output max 10 MHz */
-#define GPIO_SPEED_2MHZ     (0x2U)  /* 10: Output max 2 MHz  */
-#define GPIO_SPEED_50MHZ    (0x3U)  /* 11: Output max 50 MHz */
+#define GPIO_SPEED_10MHZ    (0x1U)  /*!< 01: Output max 10 MHz */
+#define GPIO_SPEED_2MHZ     (0x2U)  /*!< 10: Output max 2 MHz  */
+#define GPIO_SPEED_50MHZ    (0x3U)  /*!< 11: Output max 50 MHz */
 
 
 typedef enum {

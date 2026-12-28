@@ -20,6 +20,7 @@ void RCC_SystemClock_72MHz(void)
 	uint32_t tempValue = RCC->CFGR;
 	tempValue &= ~(RCC_CFGR_HPRE_Msk | RCC_CFGR_PPRE1_Msk | RCC_CFGR_PPRE2_Msk |
 	               RCC_CFGR_ADCPRE_Msk | RCC_CFGR_PLLXTPRE | RCC_CFGR_PLLMUL_Msk);
+
 	tempValue |=  (RCC_CFGR_PPRE1_DIV2 | RCC_CFGR_ADCPRE_DIV6 |
 	               RCC_CFGR_PLLSRC_HSE | RCC_CFGR_PLLMUL_9);
 	RCC->CFGR = tempValue;
