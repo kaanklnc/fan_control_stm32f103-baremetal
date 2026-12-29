@@ -40,7 +40,7 @@ uint16_t tim4_get_us(void)
 void tim4_delay_us(uint16_t us)
 {
 	uint16_t start = (uint16_t)TIM4->CNT;
-	while ((uint16_t)((uint16_t)TIM4->CNT - start) < us)  // avoiding inteer promotion
+	while ((uint16_t)(TIM4->CNT - start) < us)      /*!< Wrap-around safe 16-bit elapsed check */
 	{
 	}
 }

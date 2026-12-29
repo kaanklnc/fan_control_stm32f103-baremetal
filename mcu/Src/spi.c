@@ -32,7 +32,7 @@ void spi_config(void)
 
 	spi_handle_structure.Instance          = SPI1;
 	spi_handle_structure.Init.mstr         = SPI_MODE_MASTER;
-	spi_handle_structure.Init.baudrate     = SPI_BAUDRATE_DIV16;       /*!< 72 MHz / 16 = 4.5 MHz        */
+	spi_handle_structure.Init.baudrate     = SPI_BAUDRATE_DIV64;       /*!< 72 MHz / 64 = 1.125 MHz      */
 	spi_handle_structure.Init.cpol         = SPI_CPOL_LOW;
 	spi_handle_structure.Init.cpha         = SPI_CPHA_FIRST;
 	spi_handle_structure.Init.dff_format   = SPI_DFF_8BIT;

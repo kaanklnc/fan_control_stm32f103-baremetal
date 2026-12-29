@@ -71,7 +71,18 @@ uint8_t bme280_read_id(void)
 }
 
 /*
- * @brief  bme280_init , configures SPI1 pins, verifies Chip ID, loads calibration, starts Normal mode
+ * @brief  bme280_is_alive , verifies BME280/BMP280 still responds with valid Chip ID
+ * @param  None
+ * @retval uint8_t = 1 if alive (0x60 or 0x58), 0 otherwise
+ */
+uint8_t bme280_is_alive(void)
+{
+	uint8_t id = bme280_read_id();
+	return ((id == BME280_CHIP_ID) || (id == BMP280_CHIP_ID)) ? 1U : 0U;
+}
+
+/*
+ * @brief  bme280_init , configures SPI1 pins, verifies Chip ID, soft-resets, loads calibration, starts Normal mode
  * @param  None
  * @retval uint8_t = 1 if BME280/BMP280 detected, 0 otherwise
  */
@@ -108,6 +119,10 @@ uint8_t bme280_init(void)
 		return 0U;                                  /*!< Sensor not found             */
 	}
 
+	/* Soft-reset sensor to guarantee clean register state */
+	bme280_write_reg(BME280_REG_RESET, BME280_SOFT_RESET_CMD);
+	tim4_delay_ms(5U);
+
 	/* Read temperature calibration coefficients (little-endian) */
 	bme280_read_burst(BME280_REG_CALIB_T1, calib, 6U);
 	dig_t1 = (uint16_t)((uint16_t)calib[0] | ((uint16_t)calib[1] << 8U));
@@ -123,8 +138,11 @@ uint8_t bme280_init(void)
 	return 1U;
 }
 
+static int32_t last_valid_temp = 2500;              /*!< Fallback if sensor glitches     */
+
 /*
  * @brief  bme280_read_temp_x100 , reads raw 20-bit temp and returns compensated temp in 0.01 C
+ *         Auto-recovers sensor if raw data reads all-zero or 0x80000 (reset/sleep glitch).
  * @param  None
  * @retval int32_t = Temperature x 100 (e.g. 2450 means 24.50 C)
  */
@@ -135,15 +153,30 @@ int32_t bme280_read_temp_x100(void)
 	int32_t var1   = 0;
 	int32_t var2   = 0;
 	int32_t t_fine = 0;
+	int32_t temp   = 0;
 
 	bme280_read_burst(BME280_REG_TEMP_MSB, raw, 3U);
 
 	adc_t = ((int32_t)raw[0] << 12U) | ((int32_t)raw[1] << 4U) | ((int32_t)raw[2] >> 4U);
 
+	/* Detect SPI glitch or sensor reset (0x00000, 0x80000 skipped, or 0xFFFFF) */
+	if ((adc_t == 0) || (adc_t == 0x80000) || (adc_t == 0xFFFFF))
+	{
+		(void)bme280_init();                        /*!< Re-initialize sensor registers  */
+		return last_valid_temp;
+	}
+
 	/* Bosch official integer compensation formula (BME280/BMP280 Datasheet) */
 	var1   = ((((adc_t >> 3) - ((int32_t)dig_t1 << 1))) * ((int32_t)dig_t2)) >> 11;
 	var2   = (((((adc_t >> 4) - ((int32_t)dig_t1)) * ((adc_t >> 4) - ((int32_t)dig_t1))) >> 12) * ((int32_t)dig_t3)) >> 14;
 	t_fine = var1 + var2;
+	temp   = (t_fine * 5 + 128) >> 8;
 
-	return (t_fine * 5 + 128) >> 8;
+	/* Sanity filter (-10.00 C .. 85.00 C) against transient SPI noise */
+	if ((temp >= -1000) && (temp <= 8500))
+	{
+		last_valid_temp = temp;
+	}
+
+	return last_valid_temp;
 }

@@ -60,6 +60,26 @@ static void system_to_upper(char *str)
 }
 
 /*
+ * @brief  system_starts_with , checks whether str begins with prefix
+ * @param  str    = Input string
+ * @param  prefix = Expected prefix
+ * @retval uint8_t = 1 if matched, 0 otherwise
+ */
+static uint8_t system_starts_with(const char *str, const char *prefix)
+{
+	while (*prefix != '\0')
+	{
+		if (*str != *prefix)
+		{
+			return 0U;
+		}
+		str++;
+		prefix++;
+	}
+	return 1U;
+}
+
+/*
  * @brief  system_str_eq , compares two null-terminated strings for exact equality
  * @param  a = First string
  * @param  b = Second string
@@ -163,7 +183,7 @@ static void system_handle_cli(char *cmd)
 		system_set_mode(SYSTEM_MODE_HIGH);
 		usart1_send_string("OK: Mode = HIGH\r\n");
 	}
-	else if ((cmd[0] == 'S') && (cmd[1] == 'E') && (cmd[2] == 'T') && (cmd[3] == ' '))
+	else if (system_starts_with(cmd, "SET "))
 	{
 		uint32_t val = 0U;
 		uint8_t  idx = 4U;
@@ -292,7 +312,7 @@ static uint8_t system_compute_pwm(uint8_t pot_pct)
 	switch (current_mode)
 	{
 		case SYSTEM_MODE_LOW:
-			return (uint8_t)(30U + (((uint32_t)pot_pct * 35U) / 100U));  /*!< 30% - 65%      */
+			return (uint8_t)(20U + (((uint32_t)pot_pct * 30U) / 100U));  /*!< 20% - 50%      */
 		case SYSTEM_MODE_HIGH:
 			return (uint8_t)(65U + (((uint32_t)pot_pct * 35U) / 100U));  /*!< 65% - 100%     */
 		case SYSTEM_MODE_STANDBY:
@@ -373,13 +393,18 @@ void System_Task(void)
 				LED_Toggle();                               /*!< 1 Hz heartbeat on PC13      */
 			}
 
+			/* Periodic BME280 health watchdog every 2 s (40 ticks) */
+			if ((tick_count % 40U) == 0U)
+			{
+				if (!bme_ok || !bme280_is_alive())
+				{
+					bme_ok = bme280_init();         /*!< Auto-recover BME280 if reset */
+				}
+			}
+
 			if (bme_ok)
 			{
 				temp_x100 = bme280_read_temp_x100();
-			}
-			else if ((tick_count % 40U) == 0U)
-			{
-				bme_ok = bme280_init();                     /*!< Retry BME280 every 2 s      */
 			}
 
 			if (lcd_ok)
@@ -390,6 +415,10 @@ void System_Task(void)
 				lcd1602_print(line0);
 				lcd1602_set_cursor(1U, 0U);
 				lcd1602_print(line1);
+			}
+			else if ((tick_count % 40U) == 0U)
+			{
+				lcd_ok = lcd1602_init();                    /*!< Retry LCD1602 every 2 s     */
 			}
 
 			if (bme_ok && lcd1602_is_ok())

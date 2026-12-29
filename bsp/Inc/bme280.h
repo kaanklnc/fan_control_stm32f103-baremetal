@@ -34,6 +34,7 @@
 
 uint8_t bme280_init(void);
 uint8_t bme280_read_id(void);
+uint8_t bme280_is_alive(void);
 int32_t bme280_read_temp_x100(void);
 
 #endif /* INC_BME280_H_ */

@@ -5,14 +5,51 @@
 #define I2C_TIMEOUT_US          (5000U)                 /*!< Polling timeout per event (5 ms)   */
 
 /*
- * @brief  i2c_is_timed_out , checks whether elapsed TIM4 time exceeded limit
- * @param  start_us   = Start timestamp captured from tim4_get_us()
- * @param  timeout_us = Timeout threshold in microseconds
- * @retval uint8_t    = 1 if timed out, 0 otherwise
+ * @brief  i2c_wait_sr1_flag , polls an I2C_SR1 flag with NACK (AF) and TIM4 timeout protection
+ * @param  i2c_handle = Pointer to I2C handle structure
+ * @param  flag       = Target flag bit mask in I2C_SR1
+ * @retval I2C_Status_t = I2C_OK, I2C_ERR_NACK, or I2C_ERR_TIMEOUT
  */
-static uint8_t i2c_is_timed_out(uint16_t start_us, uint16_t timeout_us)
+static I2C_Status_t i2c_wait_sr1_flag(I2C_HandleTypeDef_t *i2c_handle, uint16_t flag)
 {
-	return ((uint16_t)(tim4_get_us() - start_us) >= timeout_us) ? 1U : 0U;
+	uint16_t start = tim4_get_us();
+
+	while (i2c_get_flag_status(i2c_handle, flag) == I2C_FLAG_RESET)
+	{
+		if (i2c_get_flag_status(i2c_handle, I2C_SR1_AF) == I2C_FLAG_SET)
+		{
+			i2c_handle->Instance->SR1 &= ~I2C_SR1_AF;       /*!< Clear NACK flag            */
+			i2c_handle->Instance->CR1 |=  I2C_CR1_STOP;     /*!< Release bus                */
+			return I2C_ERR_NACK;
+		}
+		if ((uint16_t)(tim4_get_us() - start) >= I2C_TIMEOUT_US)
+		{
+			i2c_handle->Instance->CR1 |= I2C_CR1_STOP;
+			return I2C_ERR_TIMEOUT;
+		}
+	}
+
+	return I2C_OK;
+}
+
+/*
+ * @brief  i2c_wait_bus_free , waits until I2C_SR2 BUSY flag clears with timeout
+ * @param  i2c_handle = Pointer to I2C handle structure
+ * @retval I2C_Status_t = I2C_OK or I2C_ERR_BUSY
+ */
+static I2C_Status_t i2c_wait_bus_free(I2C_HandleTypeDef_t *i2c_handle)
+{
+	uint16_t start = tim4_get_us();
+
+	while ((i2c_handle->Instance->SR2 & I2C_SR2_BUSY) != 0U)
+	{
+		if ((uint16_t)(tim4_get_us() - start) >= I2C_TIMEOUT_US)
+		{
+			return I2C_ERR_BUSY;
+		}
+	}
+
+	return I2C_OK;
 }
 
 /*
@@ -40,17 +77,17 @@ void i2c_init(I2C_HandleTypeDef_t *i2c_handle)
 		RCC_I2C1_CLK_ENABLE();
 	}
 
-	i2c_handle->Instance->CR1 &= ~I2C_CR1_PE;                   /*!< Disable peripheral before config  */
-	i2c_handle->Instance->CR1 |=  I2C_CR1_SWRST;                /*!< Assert software reset             */
-	i2c_handle->Instance->CR1 &= ~I2C_CR1_SWRST;                /*!< Release software reset            */
+	i2c_handle->Instance->CR1 &= ~I2C_CR1_PE;                   /*!< Disable peripheral before config */
+	i2c_handle->Instance->CR1 |=  I2C_CR1_SWRST;                /*!< Assert software reset            */
+	i2c_handle->Instance->CR1 &= ~I2C_CR1_SWRST;                /*!< Release software reset           */
 
-	i2c_handle->Instance->CR2  = (I2C_PCLK1_MHZ & I2C_CR2_FREQ_Msk); /*!< APB1 = 36 MHz                */
+	i2c_handle->Instance->CR2  = (I2C_PCLK1_MHZ & I2C_CR2_FREQ_Msk); /*!< APB1 = 36 MHz               */
 
 	if (i2c_handle->Init.clock_speed <= I2C_SCL_SPEED_SM)
 	{
-		ccr_val = I2C_PCLK1_HZ / (2U * i2c_handle->Init.clock_speed); /*!< Standard Mode CCR = 180     */
+		ccr_val = I2C_PCLK1_HZ / (2U * i2c_handle->Init.clock_speed); /*!< Standard Mode CCR = 180    */
 		i2c_handle->Instance->CCR   = (ccr_val & I2C_CCR_CCR_Msk);
-		i2c_handle->Instance->TRISE = I2C_PCLK1_MHZ + 1U;             /*!< Max rise time 1000 ns -> 37 */
+		i2c_handle->Instance->TRISE = I2C_PCLK1_MHZ + 1U;             /*!< Max rise time 1000ns -> 37 */
 	}
 	else
 	{
@@ -64,19 +101,19 @@ void i2c_init(I2C_HandleTypeDef_t *i2c_handle)
 			ccr_val = I2C_PCLK1_HZ / (25U * i2c_handle->Init.clock_speed);
 			i2c_handle->Instance->CCR = I2C_CCR_FS | I2C_CCR_DUTY | (ccr_val & I2C_CCR_CCR_Msk);
 		}
-		i2c_handle->Instance->TRISE = ((I2C_PCLK1_MHZ * 300U) / 1000U) + 1U; /*!< Max rise 300 ns      */
+		i2c_handle->Instance->TRISE = ((I2C_PCLK1_MHZ * 300U) / 1000U) + 1U;
 	}
 
-	i2c_handle->Instance->CR1 |= I2C_CR1_PE;                    /*!< Enable I2C peripheral             */
+	i2c_handle->Instance->CR1 |= I2C_CR1_PE;                    /*!< Enable I2C peripheral            */
 
 	if (i2c_handle->Init.ack_control == I2C_ACK_ENABLE)
 	{
-		i2c_handle->Instance->CR1 |= I2C_CR1_ACK;               /*!< Enable ACK after PE = 1           */
+		i2c_handle->Instance->CR1 |= I2C_CR1_ACK;               /*!< Enable ACK after PE = 1          */
 	}
 }
 
 /*
- * @brief  i2c_write , transmits a buffer to a 7-bit I2C slave with timeout and NACK handling
+ * @brief  i2c_write , transmits a buffer to a 7-bit I2C slave (RM0008 EV5 -> EV6 -> EV8 -> EV8_2)
  * @param  i2c_handle = Pointer to I2C handle structure
  * @param  dev_addr   = 7-bit slave address (unshifted, e.g. 0x27)
  * @param  data       = Pointer to transmit buffer
@@ -85,91 +122,38 @@ void i2c_init(I2C_HandleTypeDef_t *i2c_handle)
  */
 I2C_Status_t i2c_write(I2C_HandleTypeDef_t *i2c_handle, uint8_t dev_addr, const uint8_t *data, uint16_t len)
 {
-	uint16_t start = tim4_get_us();
+	I2C_Status_t status;
 
-	while ((i2c_handle->Instance->SR2 & I2C_SR2_BUSY) != 0U)
-	{
-		if (i2c_is_timed_out(start, I2C_TIMEOUT_US))
-		{
-			return I2C_ERR_BUSY;                                /*!< Bus locked busy                   */
-		}
-	}
+	status = i2c_wait_bus_free(i2c_handle);
+	if (status != I2C_OK) { return status; }
 
-	i2c_handle->Instance->CR1 |= I2C_CR1_START;                 /*!< Generate START condition          */
+	i2c_handle->Instance->CR1 |= I2C_CR1_START;                 /*!< Generate START condition         */
+	status = i2c_wait_sr1_flag(i2c_handle, I2C_SR1_SB);         /*!< EV5: wait SB                     */
+	if (status != I2C_OK) { return status; }
 
-	start = tim4_get_us();
-	while (i2c_get_flag_status(i2c_handle, I2C_SR1_SB) == I2C_FLAG_RESET)
-	{
-		if (i2c_is_timed_out(start, I2C_TIMEOUT_US))
-		{
-			return I2C_ERR_TIMEOUT;                             /*!< EV5 timeout                       */
-		}
-	}
+	i2c_handle->Instance->DR = (uint8_t)((dev_addr << 1U) | 0U);/*!< Send 7-bit address + Write (0)   */
+	status = i2c_wait_sr1_flag(i2c_handle, I2C_SR1_ADDR);       /*!< EV6: wait ADDR                   */
+	if (status != I2C_OK) { return status; }
 
-	i2c_handle->Instance->DR = (uint8_t)((dev_addr << 1U) | 0U); /*!< Send 7-bit address + Write (0)   */
-
-	start = tim4_get_us();
-	while (i2c_get_flag_status(i2c_handle, I2C_SR1_ADDR) == I2C_FLAG_RESET)
-	{
-		if (i2c_get_flag_status(i2c_handle, I2C_SR1_AF) == I2C_FLAG_SET)
-		{
-			i2c_handle->Instance->SR1 &= ~I2C_SR1_AF;           /*!< Clear NACK flag                   */
-			i2c_handle->Instance->CR1 |=  I2C_CR1_STOP;
-			return I2C_ERR_NACK;
-		}
-		if (i2c_is_timed_out(start, I2C_TIMEOUT_US))
-		{
-			i2c_handle->Instance->CR1 |= I2C_CR1_STOP;
-			return I2C_ERR_TIMEOUT;                             /*!< EV6 timeout                       */
-		}
-	}
-
-	(void)i2c_handle->Instance->SR1;                            /*!< Clear ADDR sequence (step 1)      */
-	(void)i2c_handle->Instance->SR2;                            /*!< Clear ADDR sequence (step 2)      */
+	(void)i2c_handle->Instance->SR1;                            /*!< Clear ADDR (step 1: read SR1)    */
+	(void)i2c_handle->Instance->SR2;                            /*!< Clear ADDR (step 2: read SR2)    */
 
 	for (uint16_t i = 0U; i < len; i++)
 	{
-		start = tim4_get_us();
-		while (i2c_get_flag_status(i2c_handle, I2C_SR1_TXE) == I2C_FLAG_RESET)
-		{
-			if (i2c_get_flag_status(i2c_handle, I2C_SR1_AF) == I2C_FLAG_SET)
-			{
-				i2c_handle->Instance->SR1 &= ~I2C_SR1_AF;
-				i2c_handle->Instance->CR1 |=  I2C_CR1_STOP;
-				return I2C_ERR_NACK;
-			}
-			if (i2c_is_timed_out(start, I2C_TIMEOUT_US))
-			{
-				i2c_handle->Instance->CR1 |= I2C_CR1_STOP;
-				return I2C_ERR_TIMEOUT;                         /*!< EV8 timeout                       */
-			}
-		}
-
-		i2c_handle->Instance->DR = data[i];                     /*!< Write data byte                   */
+		status = i2c_wait_sr1_flag(i2c_handle, I2C_SR1_TXE);    /*!< EV8: wait TXE                    */
+		if (status != I2C_OK) { return status; }
+		i2c_handle->Instance->DR = data[i];
 	}
 
-	start = tim4_get_us();
-	while (i2c_get_flag_status(i2c_handle, I2C_SR1_BTF) == I2C_FLAG_RESET)
-	{
-		if (i2c_get_flag_status(i2c_handle, I2C_SR1_AF) == I2C_FLAG_SET)
-		{
-			i2c_handle->Instance->SR1 &= ~I2C_SR1_AF;
-			i2c_handle->Instance->CR1 |=  I2C_CR1_STOP;
-			return I2C_ERR_NACK;
-		}
-		if (i2c_is_timed_out(start, I2C_TIMEOUT_US))
-		{
-			i2c_handle->Instance->CR1 |= I2C_CR1_STOP;
-			return I2C_ERR_TIMEOUT;                             /*!< EV8_2 timeout                     */
-		}
-	}
+	status = i2c_wait_sr1_flag(i2c_handle, I2C_SR1_BTF);        /*!< EV8_2: wait BTF                  */
+	if (status != I2C_OK) { return status; }
 
-	i2c_handle->Instance->CR1 |= I2C_CR1_STOP;                  /*!< Generate STOP condition           */
+	i2c_handle->Instance->CR1 |= I2C_CR1_STOP;                  /*!< Generate STOP condition          */
 	return I2C_OK;
 }
 
 /*
- * @brief  i2c_read_byte , reads a single byte from a 7-bit I2C slave (verifies RXNE)
+ * @brief  i2c_read_byte , reads a single byte from a 7-bit I2C slave (RM0008 EV5 -> EV6 -> EV7)
  * @param  i2c_handle = Pointer to I2C handle structure
  * @param  dev_addr   = 7-bit slave address (unshifted, e.g. 0x27)
  * @param  out_byte   = Pointer to destination byte
@@ -177,64 +161,32 @@ I2C_Status_t i2c_write(I2C_HandleTypeDef_t *i2c_handle, uint8_t dev_addr, const 
  */
 I2C_Status_t i2c_read_byte(I2C_HandleTypeDef_t *i2c_handle, uint8_t dev_addr, uint8_t *out_byte)
 {
-	uint16_t start = tim4_get_us();
+	I2C_Status_t status;
 
-	while ((i2c_handle->Instance->SR2 & I2C_SR2_BUSY) != 0U)
-	{
-		if (i2c_is_timed_out(start, I2C_TIMEOUT_US))
-		{
-			return I2C_ERR_BUSY;
-		}
-	}
+	status = i2c_wait_bus_free(i2c_handle);
+	if (status != I2C_OK) { return status; }
 
-	i2c_handle->Instance->CR1 |= I2C_CR1_START;                 /*!< Generate START condition          */
+	i2c_handle->Instance->CR1 |= I2C_CR1_START;                 /*!< Generate START condition         */
+	status = i2c_wait_sr1_flag(i2c_handle, I2C_SR1_SB);         /*!< EV5: wait SB                     */
+	if (status != I2C_OK) { return status; }
 
-	start = tim4_get_us();
-	while (i2c_get_flag_status(i2c_handle, I2C_SR1_SB) == I2C_FLAG_RESET)
-	{
-		if (i2c_is_timed_out(start, I2C_TIMEOUT_US))
-		{
-			return I2C_ERR_TIMEOUT;
-		}
-	}
+	i2c_handle->Instance->DR = (uint8_t)((dev_addr << 1U) | 1U);/*!< Send 7-bit address + Read (1)    */
+	status = i2c_wait_sr1_flag(i2c_handle, I2C_SR1_ADDR);       /*!< EV6: wait ADDR                   */
+	if (status != I2C_OK) { return status; }
 
-	i2c_handle->Instance->DR = (uint8_t)((dev_addr << 1U) | 1U); /*!< Send 7-bit address + Read (1)    */
+	i2c_handle->Instance->CR1 &= ~I2C_CR1_ACK;                  /*!< Disable ACK for single-byte RX   */
+	(void)i2c_handle->Instance->SR1;                            /*!< Clear ADDR (step 1: read SR1)    */
+	(void)i2c_handle->Instance->SR2;                            /*!< Clear ADDR (step 2: read SR2)    */
+	i2c_handle->Instance->CR1 |=  I2C_CR1_STOP;                 /*!< Schedule STOP after 1 byte       */
 
-	start = tim4_get_us();
-	while (i2c_get_flag_status(i2c_handle, I2C_SR1_ADDR) == I2C_FLAG_RESET)
-	{
-		if (i2c_get_flag_status(i2c_handle, I2C_SR1_AF) == I2C_FLAG_SET)
-		{
-			i2c_handle->Instance->SR1 &= ~I2C_SR1_AF;
-			i2c_handle->Instance->CR1 |=  I2C_CR1_STOP;
-			return I2C_ERR_NACK;
-		}
-		if (i2c_is_timed_out(start, I2C_TIMEOUT_US))
-		{
-			i2c_handle->Instance->CR1 |= I2C_CR1_STOP;
-			return I2C_ERR_TIMEOUT;
-		}
-	}
+	status = i2c_wait_sr1_flag(i2c_handle, I2C_SR1_RXNE);       /*!< EV7: wait RXNE                   */
+	if (status != I2C_OK) { return status; }
 
-	i2c_handle->Instance->CR1 &= ~I2C_CR1_ACK;                  /*!< Disable ACK for single-byte RX    */
-	(void)i2c_handle->Instance->SR1;                            /*!< Clear ADDR (step 1)               */
-	(void)i2c_handle->Instance->SR2;                            /*!< Clear ADDR (step 2)               */
-	i2c_handle->Instance->CR1 |=  I2C_CR1_STOP;                 /*!< Schedule STOP after 1 byte        */
-
-	start = tim4_get_us();
-	while (i2c_get_flag_status(i2c_handle, I2C_SR1_RXNE) == I2C_FLAG_RESET)
-	{
-		if (i2c_is_timed_out(start, I2C_TIMEOUT_US))
-		{
-			return I2C_ERR_TIMEOUT;                             /*!< EV7 timeout                       */
-		}
-	}
-
-	*out_byte = (uint8_t)(i2c_handle->Instance->DR);            /*!< Read received byte                */
+	*out_byte = (uint8_t)(i2c_handle->Instance->DR);
 
 	if (i2c_handle->Init.ack_control == I2C_ACK_ENABLE)
 	{
-		i2c_handle->Instance->CR1 |= I2C_CR1_ACK;               /*!< Restore ACK setting               */
+		i2c_handle->Instance->CR1 |= I2C_CR1_ACK;               /*!< Restore ACK setting              */
 	}
 
 	return I2C_OK;
