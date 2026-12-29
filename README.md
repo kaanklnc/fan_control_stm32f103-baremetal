@@ -1,4 +1,4 @@
-# stm32f103-baremetal-fan-control
+# fan_control_stm32f103-baremetal
 
 Bare-metal C firmware and peripheral driver library for a closed-loop thermal PWM fan controller on the STM32F103C8T6 (ARM Cortex-M3, Blue Pill). Written directly against the STM32F103 Reference Manual (RM0008) with no ST HAL, SPL, LL, or CMSIS dependencies.
 
