@@ -40,6 +40,7 @@ typedef enum
 	TIM2_IRQn             = 28,
 	TIM3_IRQn             = 29,
 	TIM4_IRQn             = 30,
+	USART1_IRQn           = 37,
 } IRQNumber_TypeDef_t;
 
 
@@ -220,6 +221,49 @@ typedef struct
 	__IO uint32_t TRISE;          /*!< I2C TRISE register                       Address Offset = 0x20 */
 } I2C_TypeDef_t;
 
+typedef struct
+{
+	__IO uint32_t SR;             /*!< ADC status register                      Address Offset = 0x00 */
+	__IO uint32_t CR1;            /*!< ADC control register 1                   Address Offset = 0x04 */
+	__IO uint32_t CR2;            /*!< ADC control register 2                   Address Offset = 0x08 */
+	__IO uint32_t SMPR1;          /*!< ADC sample time register 1               Address Offset = 0x0C */
+	__IO uint32_t SMPR2;          /*!< ADC sample time register 2               Address Offset = 0x10 */
+	__IO uint32_t JOFR1;          /*!< ADC injected channel data offset 1       Address Offset = 0x14 */
+	__IO uint32_t JOFR2;          /*!< ADC injected channel data offset 2       Address Offset = 0x18 */
+	__IO uint32_t JOFR3;          /*!< ADC injected channel data offset 3       Address Offset = 0x1C */
+	__IO uint32_t JOFR4;          /*!< ADC injected channel data offset 4       Address Offset = 0x20 */
+	__IO uint32_t HTR;            /*!< ADC watchdog high threshold register     Address Offset = 0x24 */
+	__IO uint32_t LTR;            /*!< ADC watchdog low threshold register      Address Offset = 0x28 */
+	__IO uint32_t SQR1;           /*!< ADC regular sequence register 1          Address Offset = 0x2C */
+	__IO uint32_t SQR2;           /*!< ADC regular sequence register 2          Address Offset = 0x30 */
+	__IO uint32_t SQR3;           /*!< ADC regular sequence register 3          Address Offset = 0x34 */
+	__IO uint32_t JSQR;           /*!< ADC injected sequence register           Address Offset = 0x38 */
+	__IO uint32_t JDR1;           /*!< ADC injected data register 1             Address Offset = 0x3C */
+	__IO uint32_t JDR2;           /*!< ADC injected data register 2             Address Offset = 0x40 */
+	__IO uint32_t JDR3;           /*!< ADC injected data register 3             Address Offset = 0x44 */
+	__IO uint32_t JDR4;           /*!< ADC injected data register 4             Address Offset = 0x48 */
+	__IO uint32_t DR;             /*!< ADC regular data register                Address Offset = 0x4C */
+} ADC_TypeDef_t;
+
+typedef struct
+{
+	__IO uint32_t CCR;            /*!< DMA channel configuration register       Address Offset = 0x00 */
+	__IO uint32_t CNDTR;          /*!< DMA channel number of data register      Address Offset = 0x04 */
+	__IO uint32_t CPAR;           /*!< DMA channel peripheral address register  Address Offset = 0x08 */
+	__IO uint32_t CMAR;           /*!< DMA channel memory address register      Address Offset = 0x0C */
+} DMA_Channel_TypeDef_t;
+
+typedef struct
+{
+	__IO uint32_t SR;             /*!< USART status register                    Address Offset = 0x00 */
+	__IO uint32_t DR;             /*!< USART data register                      Address Offset = 0x04 */
+	__IO uint32_t BRR;            /*!< USART baud rate register                 Address Offset = 0x08 */
+	__IO uint32_t CR1;            /*!< USART control register 1                 Address Offset = 0x0C */
+	__IO uint32_t CR2;            /*!< USART control register 2                 Address Offset = 0x10 */
+	__IO uint32_t CR3;            /*!< USART control register 3                 Address Offset = 0x14 */
+	__IO uint32_t GTPR;           /*!< USART guard time and prescaler register  Address Offset = 0x18 */
+} USART_TypeDef_t;
+
 
 /* Bases address definitions of ports */
 #define    GPIOA      ( (GPIO_TypeDef_t *)(GPIOA_BASE_ADDR) )
@@ -242,6 +286,10 @@ typedef struct
 
 #define I2C1          ( (I2C_TypeDef_t *)(I2C1_BASE_ADDR)  )
 #define I2C2          ( (I2C_TypeDef_t *)(I2C2_BASE_ADDR)  )
+
+#define ADC1          ( (ADC_TypeDef_t *)(ADC1_BASE_ADDR)  )
+#define DMA1_Channel1 ( (DMA_Channel_TypeDef_t *)(DMA1_BASE_ADDR + 0x08UL) )
+#define USART1        ( (USART_TypeDef_t *)(USART1_BASE_ADDR) )
 
 typedef struct {
 	__IO uint32_t ACR;           /*!< Flash access control register         Address  Offset = 0x000> */
@@ -364,6 +412,18 @@ typedef struct {
 #define RCC_APB1ENR_I2C2EN_Msk    (0x1UL << RCC_APB1ENR_I2C2EN_Pos)        /*!< RCC APB1ENR register I2C2EN Bit Mask                      */
 #define RCC_APB1ENR_I2C2EN        RCC_APB1ENR_I2C2EN_Msk                   /*!< RCC APB1ENR register I2C2EN Macro                         */
 
+#define RCC_APB2ENR_ADC1EN_Pos    (9U)                                     /*!< RCC APB2ENR register ADC1EN Bit Position                  */
+#define RCC_APB2ENR_ADC1EN_Msk    (0x1UL << RCC_APB2ENR_ADC1EN_Pos)        /*!< RCC APB2ENR register ADC1EN Bit Mask                      */
+#define RCC_APB2ENR_ADC1EN        RCC_APB2ENR_ADC1EN_Msk                   /*!< RCC APB2ENR register ADC1EN Macro                         */
+
+#define RCC_AHBENR_DMA1EN_Pos     (0U)                                     /*!< RCC AHBENR register DMA1EN Bit Position                   */
+#define RCC_AHBENR_DMA1EN_Msk     (0x1UL << RCC_AHBENR_DMA1EN_Pos)         /*!< RCC AHBENR register DMA1EN Bit Mask                       */
+#define RCC_AHBENR_DMA1EN         RCC_AHBENR_DMA1EN_Msk                    /*!< RCC AHBENR register DMA1EN Macro                          */
+
+#define RCC_APB2ENR_USART1EN_Pos  (14U)                                    /*!< RCC APB2ENR register USART1EN Bit Position                */
+#define RCC_APB2ENR_USART1EN_Msk  (0x1UL << RCC_APB2ENR_USART1EN_Pos)      /*!< RCC APB2ENR register USART1EN Bit Mask                    */
+#define RCC_APB2ENR_USART1EN      RCC_APB2ENR_USART1EN_Msk                 /*!< RCC APB2ENR register USART1EN Macro                       */
+
 
 #include "rcc.h"
 #include "gpio.h"
@@ -372,4 +432,6 @@ typedef struct {
 #include "spi.h"
 #include "tim.h"
 #include "i2c.h"
+#include "adc.h"
+#include "uart.h"
 #endif /* STM32F103XX_H_ */
