@@ -98,6 +98,49 @@ void TIM2_IRQHandler(void)
 }
 
 /*
+ * @brief  tim1_pwm_init , configures TIM1_CH1 (PA8) as 100 Hz PWM output (MOE enabled)
+ * @param  None
+ * @retval Void
+ */
+void tim1_pwm_init(void)
+{
+	RCC_TIM1_CLK_ENABLE();
+
+	TIM1->CR1  = 0U;                    /*!< Stop counter                         */
+	TIM1->PSC  = 719U;                  /*!< 72 MHz / 720 = 100 kHz               */
+	TIM1->ARR  = 999U;                  /*!< 1000 ticks = 100 Hz PWM              */
+	TIM1->CCR1 = 0U;                    /*!< Start at 0% duty                     */
+
+	TIM1->CCMR1 &= ~(TIM_CCMR1_CC1S_Msk | TIM_CCMR1_OC1M_Msk);
+	TIM1->CCMR1 |=  (TIM_CCMR1_OC1M_PWM1 | TIM_CCMR1_OC1PE);   /*!< CH1 PWM Mode 1 + preload */
+
+	TIM1->CCER  &= ~TIM_CCER_CC1P;      /*!< Active high polarity                 */
+	TIM1->CCER  |=  TIM_CCER_CC1E;      /*!< Enable CH1 output                    */
+
+	TIM1->BDTR  |=  TIM_BDTR_MOE;       /*!< Main output enable (TIM1 required)   */
+
+	TIM1->EGR   |=  TIM_EGR_UG;         /*!< Load PSC, ARR, CCR1                  */
+	TIM1->SR    &= ~TIM_SR_UIF;         /*!< Clear update flag                    */
+	TIM1->CNT    =  0U;
+
+	TIM1->CR1   |=  TIM_CR1_ARPE | TIM_CR1_CEN;   /*!< Enable ARR preload and start TIM1 */
+}
+
+/*
+ * @brief  tim1_pwm_set_duty , updates TIM1_CH1 PWM duty cycle
+ * @param  percent = Desired duty cycle percentage (0 - 100)
+ * @retval Void
+ */
+void tim1_pwm_set_duty(uint8_t percent)
+{
+	if (percent > 100U)
+	{
+		percent = 100U;
+	}
+	TIM1->CCR1 = (uint32_t)percent * 10U;
+}
+
+/*
  * @brief  tim3_pwm_init_1khz , configures TIM3_CH3 as 1 kHz PWM output (GPIO configured in BSP)
  * @param  None
  * @retval Void
@@ -107,8 +150,8 @@ void tim3_pwm_init_1khz(void)
 	RCC_TIM3_CLK_ENABLE();
 
 	TIM3->CR1  = 0U;                    /*!< Stop counter                         */
-	TIM3->PSC  = 71U;                   /*!< 72 MHz / 72 = 1 MHz                  */
-	TIM3->ARR  = 999U;                  /*!< 1000 ticks = 1 kHz PWM               */
+	TIM3->PSC  = 719U;                  /*!< 72 MHz / 720 = 100 kHz               */
+	TIM3->ARR  = 999U;                  /*!< 1000 ticks = 100 Hz PWM (DC motor)   */
 	TIM3->CCR3 = 0U;                    /*!< Start at 0% duty                     */
 
 	TIM3->CCMR2 &= ~(TIM_CCMR2_CC3S_Msk | TIM_CCMR2_OC3M_Msk);

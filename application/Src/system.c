@@ -7,11 +7,11 @@
 #include "bme280.h"
 #include "lcd1602.h"
 
-#define SYSTEM_DEFAULT_LIMIT_C  (28U)   /*!< Default thermal protection limit (28 C) */
+#define SYSTEM_DEFAULT_LIMIT_C  (27U)   /*!< Default thermal protection limit (28 C) */
 #define SYSTEM_MIN_LIMIT_C      (20U)   /*!< Minimum allowed limit (20 C)            */
 #define SYSTEM_MAX_LIMIT_C      (40U)   /*!< Maximum allowed limit (40 C)            */
 
-static System_Mode_t current_mode   = SYSTEM_MODE_LOW;
+static System_Mode_t current_mode   = SYSTEM_MODE_STANDBY;
 static uint8_t       temp_limit_c   = SYSTEM_DEFAULT_LIMIT_C;
 static int32_t       temp_x100      = 0;
 static uint16_t      pot_mv         = 0U;
@@ -312,9 +312,9 @@ static uint8_t system_compute_pwm(uint8_t pot_pct)
 	switch (current_mode)
 	{
 		case SYSTEM_MODE_LOW:
-			return (uint8_t)(20U + (((uint32_t)pot_pct * 30U) / 100U));  /*!< 20% - 50%      */
+			return (uint8_t)(15U + (((uint32_t)pot_pct * 35U) / 100U));  /*!< 15% - 50%      */
 		case SYSTEM_MODE_HIGH:
-			return (uint8_t)(65U + (((uint32_t)pot_pct * 35U) / 100U));  /*!< 65% - 100%     */
+			return (uint8_t)(55U + (((uint32_t)pot_pct * 45U) / 100U));  /*!< 55% - 100%     */
 		case SYSTEM_MODE_STANDBY:
 		default:
 			return 0U;                                                   /*!< Fan stopped    */

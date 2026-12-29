@@ -39,10 +39,25 @@
 #define TIM_CCMR2_OC3M_PWM1     (0x6U << 4U)                /*!< 110: PWM mode 1 (CNT < CCR3 HIGH)  */
 
 /*
- * @def_group TIM_CCER_Bits (RM0008 15.4.9)
+ * @def_group TIM_CCMR1_Bits — Channel 1 Output Compare (RM0008 14.4.7)
  */
+#define TIM_CCMR1_CC1S_Msk      (0x3U << 0U)                /*!< CC1S[1:0] = 00 -> Output           */
+#define TIM_CCMR1_OC1PE         (0x1U << 3U)                /*!< Output compare 1 preload enable    */
+#define TIM_CCMR1_OC1M_Msk      (0x7U << 4U)                /*!< OC1M[2:0] bit mask                 */
+#define TIM_CCMR1_OC1M_PWM1     (0x6U << 4U)                /*!< 110: PWM mode 1 (CNT < CCR1 HIGH)  */
+
+/*
+ * @def_group TIM_CCER_Bits (RM0008 14.4.9 / 15.4.9)
+ */
+#define TIM_CCER_CC1E           (0x1U << 0U)                /*!< Capture/Compare 1 output enable    */
+#define TIM_CCER_CC1P           (0x1U << 1U)                /*!< Capture/Compare 1 output polarity  */
 #define TIM_CCER_CC3E           (0x1U << 8U)                /*!< Capture/Compare 3 output enable    */
 #define TIM_CCER_CC3P           (0x1U << 9U)                /*!< Capture/Compare 3 output polarity  */
+
+/*
+ * @def_group TIM1_BDTR_Bits (RM0008 14.4.18)
+ */
+#define TIM_BDTR_MOE            (0x1U << 15U)               /*!< Main output enable (TIM1 required) */
 
 
 extern volatile uint8_t tim2_tick_flag;                     /*!< Set to 1 every 50 ms by TIM2 ISR   */
@@ -54,6 +69,9 @@ void     tim4_delay_us(uint16_t us);
 void     tim4_delay_ms(uint32_t ms);
 
 void     tim2_init_20hz(void);
+
+void     tim1_pwm_init(void);
+void     tim1_pwm_set_duty(uint8_t percent);
 
 void     tim3_pwm_init_1khz(void);
 void     tim3_pwm_set_duty(uint8_t percent);

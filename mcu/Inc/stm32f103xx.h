@@ -189,7 +189,7 @@ typedef struct
 	__IO uint32_t CCR2;           /*!< TIM capture/compare register 2           Address  Offset = 0x38 */
 	__IO uint32_t CCR3;           /*!< TIM capture/compare register 3           Address  Offset = 0x3C */
 	__IO uint32_t CCR4;           /*!< TIM capture/compare register 4           Address  Offset = 0x40 */
-	__IO uint32_t Reserved1;      /*!< Reserved (TIM1: BDTR)                    Address  Offset = 0x44 */
+	__IO uint32_t BDTR;           /*!< TIM1 break and dead-time register        Address Offset = 0x44 */
 	__IO uint32_t DCR;            /*!< TIM DMA control register                 Address  Offset = 0x48 */
 	__IO uint32_t DMAR;           /*!< TIM DMA address for full transfer        Address  Offset = 0x4C */
 } TIM_TypeDef_t;
